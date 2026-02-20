@@ -4,7 +4,7 @@ from cloudflare import Cloudflare
 
 # CLOUDFLARE_API_TOKEN=bla; export CLOUDFLARE_API_TOKEN (or just run all on cmd line)
 
-def update_cloudflare_ips(old_ip, new_ip, dry_run=False):
+def update_cloudflare_ips(old_ip, new_ip, dry_run=False, interactive=False):
     # The client automatically looks for the CLOUDFLARE_API_TOKEN environment variable
     client = Cloudflare()
 
@@ -33,6 +33,11 @@ def update_cloudflare_ips(old_ip, new_ip, dry_run=False):
         for record in dns_records:
             # Check if record is A or AAAA and matches our target IP
             if record.type in ['A', 'AAAA'] and record.content == old_ip:
+                if interactive:
+                    answer = input(f"{zone_name} {record.type} | {record.name} {old_ip} - Change? (y/n): ").strip().lower()
+                    if answer == 'n':
+                        continue
+
                 log_msg = f"[{zone_name}] {record.type} | {record.name}: {old_ip} -> {new_ip}"
                 
                 if dry_run:
@@ -58,7 +63,8 @@ if __name__ == "__main__":
     parser.add_argument("new_ip", help="The new IP address to set")
     parser.add_argument("-n", "--dry-run", action="store_true", 
                         help="Perform a trial run without making changes")
+    parser.add_argument("-i", "--interactive", action="store_true", help="interactive mode: ask before changing")
 
     args = parser.parse_args()
 
-    update_cloudflare_ips(args.old_ip, args.new_ip, dry_run=args.dry_run)
+    update_cloudflare_ips(args.old_ip, args.new_ip, dry_run=args.dry_run, interactive=args.interactive)
