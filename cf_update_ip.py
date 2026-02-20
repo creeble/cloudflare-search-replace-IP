@@ -35,7 +35,7 @@ def update_cloudflare_ips(old_ip, new_ip, dry_run=False, interactive=False):
             if record.type in ['A', 'AAAA'] and record.content == old_ip:
                 if interactive:
                     answer = input(f"{zone_name} {record.type} | {record.name} {old_ip} - Change? (y/n): ").strip().lower()
-                    if answer == 'n':
+                    if answer != 'y':
                         continue
 
                 log_msg = f"[{zone_name}] {record.type} | {record.name}: {old_ip} -> {new_ip}"
